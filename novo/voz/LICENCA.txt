@@ -1,0 +1,5 @@
+Modelo de reconhecimento de fala em português: Kroko ASR (Banafo), arquitetura Zipformer2 transducer.
+Origem: https://huggingface.co/Banafo/Kroko-ASR
+Licença: Creative Commons Atribuição-CompartilhaIgual (CC BY-SA).
+Modificação feita para este aplicativo: pesos do codificador comprimidos para 4 bits e arquivo dividido em partes.
+Esta versão modificada é distribuída sob a mesma licença.
