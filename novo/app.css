@@ -15,17 +15,17 @@
   font-display: swap;
 }
 :root {
-  --papel: #faf6ec;
+  --papel: #fff;
   --preto: #141414;
   --carmim: #c12725;
   --vivo: #e2383b;
   --rubi: #a21d1e;
   --vinho: #7c1816;
   --ferr: #b63629;
-  --pedra: #d7cdc4;
-  --pedra2: #e4ddd5;
-  --linha: #d3c8bc;
-  --cinza: #5b534b;
+  --pedra: #d6d3d1;
+  --pedra2: #efedec;
+  --linha: #d9d6d4;
+  --cinza: #57534f;
   --ama: #f5f5b8;
   --lil: #cfbbd9;
   --ver: #b5d1cc;
@@ -963,4 +963,83 @@ body:has(.cam) #aviso {
   .pe .go {
     padding: 0 14px;
   }
+}
+
+/* Título com a foto da planta ao lado */
+.tp {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.tp .th {
+  width: 84px;
+  height: 84px;
+}
+.g3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+/* Tela inteira sem rolar: só a lista do meio rola */
+.uma {
+  height: var(--alt, 100dvh);
+  display: flex;
+  flex-direction: column;
+  padding: calc(20px + var(--topo)) 20px 0;
+  overflow: hidden;
+}
+.uma .cab {
+  margin-bottom: 12px;
+  flex: none;
+}
+.uma .tp,
+.uma .tar {
+  flex: none;
+}
+.lst {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 -20px;
+  padding: 0 20px 10px;
+}
+.cert {
+  flex: none;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--linha);
+  margin: 0 -20px;
+  padding: 12px 20px 0;
+}
+.cert > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.cert .p {
+  padding: 0 6px;
+  gap: 5px;
+}
+.cert small {
+  font-weight: 400;
+}
+.pes {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  padding: 12px 0 calc(16px + var(--pe));
+}
+.teclado .uma .some,
+.teclado .uma .cab {
+  display: none;
+}
+.teclado .uma .cert .lbl {
+  display: none;
+}
+.teclado .uma .pes .go {
+  min-height: 48px;
+}
+.teclado #nova {
+  display: none;
 }

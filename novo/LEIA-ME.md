@@ -48,3 +48,7 @@ Mude `BUILD` em `sw.js` e `VERSAO` em `js/base.js`. Os celulares mostram o aviso
 | Letra Inter | Rasmus Andersson | OFL |
 
 Lettera e Silva são as letras da identidade do Jardim e têm licença comercial: confira se ela cobre uso em aplicativo.
+
+## Caminho de uma planta
+
+Coletar guarda a foto e o código. Depois, **Completar** pergunta nome, origem e lugar, um por tela, e tudo pode ser pulado. O número sai sozinho no fim. Etiquetas ficam em um atalho à parte e nunca travam o resto.

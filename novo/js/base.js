@@ -1,5 +1,5 @@
 /* Utilidades, ícones e armazenamento no aparelho. */
-export const VERSAO = "teste 2";
+export const VERSAO = "teste 3";
 export const $ = (s, r = document) => r.querySelector(s);
 export const esc = (s) =>
   String(s ?? "").replace(

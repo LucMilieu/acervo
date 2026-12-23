@@ -2,7 +2,14 @@ import { $, aviso } from "./base.js";
 import * as D from "./dados.js";
 import * as N from "./nomes.js";
 import * as A from "./aparelho.js";
-import T, { ir, volta, hidrata, imprimir, herbario } from "./telas.js";
+import T, {
+  ir,
+  volta,
+  hidrata,
+  imprimir,
+  herbario,
+  saiuDoFluxo,
+} from "./telas.js";
 const app = $("#app");
 let viva = null;
 function rota() {
@@ -15,6 +22,7 @@ function rota() {
   } catch (e) {
     console.error(e);
   }
+  saiuDoFluxo(n);
   const f = Object.hasOwn(T, n) ? T[n] : T.inicio;
   viva = f(...r);
   const d = document.createElement("div");
@@ -66,9 +74,7 @@ const acoes = {
     (await X()).darwin();
   },
   async jabot() {
-    if (
-      D.CFG.servidor && !D.CFG.curador
-    )
+    if (D.CFG.servidor && !D.CFG.curador)
       return aviso("Só a curadoria baixa esta planilha.");
     const n = await (await X()).jabot();
     aviso(`${n} plantas na planilha.`);
@@ -79,7 +85,8 @@ const acoes = {
     (await X()).relatorio();
   },
   async herbario() {
-    if (D.CFG.servidor && !D.CFG.curador) throw Error("Só a curadoria imprime estas etiquetas.");
+    if (D.CFG.servidor && !D.CFG.curador)
+      throw Error("Só a curadoria imprime estas etiquetas.");
     await imprimir(
       D.vivas()
         .filter((x) => x.herbario)
@@ -111,6 +118,21 @@ document.addEventListener("click", async (e) => {
   }
 });
 addEventListener("hashchange", rota);
+/* Com o teclado aberto, a tela que não rola usa só a parte visível. */
+const vv = window.visualViewport,
+  alt = () => {
+    document.documentElement.style.setProperty("--alt", vv.height + "px");
+    document.documentElement.classList.toggle(
+      "teclado",
+      vv.height < 480 && document.activeElement?.tagName === "INPUT",
+    );
+  };
+if (vv) {
+  vv.addEventListener("resize", alt);
+  document.addEventListener("focusin", alt);
+  document.addEventListener("focusout", () => setTimeout(alt, 50));
+  alt();
+}
 addEventListener("unhandledrejection", (e) => {
   console.error(e.reason);
   aviso(e.reason?.message || "Algo não deu certo.");

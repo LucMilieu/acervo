@@ -52,8 +52,6 @@ export async function hidrata(r = document) {
       .catch(() => {});
   }
 }
-const sq = (v) =>
-  `<span class="sq" role="img" aria-label="${v.filter(Boolean).length} de ${v.length} partes completas">${v.map((x) => `<u class="${x ? "s" : ""}"></u>`).join("")}</span>`;
 const cab = (t, d = "") =>
   `<div class="cab"><button class="ic" data-a="volta" aria-label="Voltar">${ico("back")}</button><b>${esc(t)}</b><span>${d}</span></div>`;
 const nav = (o) =>
@@ -306,7 +304,7 @@ T.inicio = () => {
       n
         ? `<a class="tar ${c}" href="#/${h}">${ico(i, 24)}<span><b>${a}</b><small>${b}</small></span><em>${n}</em></a>`
         : "",
-    pn = t.nome.filter((p) => p.pn?.res?.length).length,
+    pn = t.identificar.filter((p) => p.pn?.res?.length).length,
     s = D.sujos();
   return {
     html: `<div class="mos">${[
@@ -332,9 +330,9 @@ ${cfg().servidor ? `<p class="sm lin" style="margin-top:12px">${ico(s ? "file" :
 ${
   !nv.length
     ? `<h2 class="t">Comece por aqui</h2><a class="tar ama" href="#/coletar">${ico("cam", 24)}<span><b>Registrar uma planta</b><small>Uma foto basta</small></span></a>${cfg().servidor ? "" : `<button class="tar lil" data-a="exemplos">${ico("grid", 24)}<span><b>Ver com exemplos</b><small>12 plantas inventadas</small></span></button>`}<a class="tar ver" href="#/ajustes">${ico("book", 24)}<span><b>Trazer o acervo atual</b><small>Só lê a planilha, não muda nada nela</small></span></a>`
-    : `<h2 class="t">Falta fazer</h2>${tar("ama", "warn", D.conflitos().length, "Duas versões", "Escolha qual está certa", "duvidas")}${tar("ama", "tag", t.entrada.length, "Dar entrada", "Chegaram e ainda não têm número", "entrada")}${tar("lil", "search", t.nome.length, "Dar nome", pn ? `${pn} já ${pn === 1 ? "tem sugestão" : "têm sugestões"} do Pl@ntNet` : "Estão no acervo sem espécie", "tarefas/nome")}${tar("lil", "check", t.conferir.length, "Conferir nomes", "Revise a determinação", "conferir")}${tar("ver", "book", t.origem.length, "Contar a origem", "Alguém tem isso no caderno", "tarefas/origem")}${Object.values(t).some((x) => x.length) ? "" : '<p class="lead">Nada pendente. Tudo em dia.</p>'}`
+    : `<h2 class="t">Falta fazer</h2>${tar("ama", "warn", D.conflitos().length, "Duas versões", "Escolha qual está certa", "duvidas")}${tar("ama", "list", t.completar.length, "Completar", "Falta nome, origem ou lugar", "tarefas")}${tar("lil", "search", t.identificar.length, "Identificar", pn ? `${pn} já ${pn === 1 ? "tem sugestão" : "têm sugestões"} do Pl@ntNet` : "Sem nome, ou só com o gênero", "tarefas/identificar")}${tar("lil", "check", t.conferir.length, "Conferir nomes", "Falta outra pessoa confirmar", "conferir")}${t.completar.length + t.identificar.length + t.conferir.length ? "" : '<p class="lead">Nada pendente. Tudo em dia.</p>'}`
 }
-<h2 class="t">Atalhos</h2><div class="g2"><a class="te ped" href="#/temos">${ico("search", 30)}Já temos essa?</a><a class="te ped" href="#/ronda">${ico("walk", 30)}Ronda</a><a class="te ped" href="#/mutirao">${ico("tag", 30)}Mutirão</a><a class="te ped" href="#/papelada">${ico("file", 30)}Papelada</a></div></div>${nav("inicio")}`,
+<h2 class="t">Atalhos</h2><div class="g2"><a class="te ped" href="#/temos">${ico("search", 30)}Já temos essa?</a><a class="te ped" href="#/ronda">${ico("walk", 30)}Ronda</a><a class="te ped" href="#/etiquetas">${ico("tag", 30)}<span>Etiquetas${t.etiqueta.length ? `<small style="display:block;font-weight:400">${t.etiqueta.length} para imprimir</small>` : ""}</span></a><a class="te ped" href="#/mutirao">${ico("grid", 30)}Mutirão</a><a class="te ped" href="#/papelada">${ico("file", 30)}Papelada</a><a class="te ped" href="#/galeria">${ico("img", 30)}Fotos do celular</a></div></div>${nav("inicio")}`,
   };
 };
 
@@ -705,19 +703,20 @@ T.saida = () => {
     tem = (n) => t.length && t.every((p) => p.coletores?.includes(n)),
     or = (o) => t.length && t.every((p) => p.origem === o);
   return {
-    html: `<div class="tela nua"><div class="cabe" style="background:var(--rubi)"><button class="ic" data-a="volta" aria-label="Voltar">${ico("back")}</button><h1 class="t" style="font-size:42px;margin-top:18px;color:#fff">${esc(m.length ? m.slice(0, 2).join(" e ") : "Saída")}</h1><p style="margin:6px 0 0">${t.length} ${t.length === 1 ? "planta esperando" : "plantas esperando"} entrada</p></div>
-<div class="corpo">${lotes.length > 1 ? `<p class="lbl" style="margin-top:18px">Que saída?</p><div class="rola">${lotes.map((k) => chip(esc(rotulo(k)), "", k, k === lote, "data-lote")).join("")}</div>` : ""}${t.length ? `<p class="lbl" style="margin-top:18px">Quem estava junto, vale para todas</p><div class="rola">${eq.map((n) => chip(esc(n.split(" ")[0]), "", n, tem(n), "data-e")).join("")}</div><p class="lbl" style="margin-top:14px">De onde vieram</p><div class="w">${["Silvestre", "Cultivo"].map((o) => chip(o, "", o, or(o), "data-o")).join("")}</div><div style="margin-top:12px">${t.map((p) => `<a class="li" href="#/anotar/${p.uid}">${foto(p.fotos[0])}<span><span class="t">${esc(p.coleta)}</span>${p.nome ? sci(p) : `<small>${esc(p.nota?.split("\n")[0].slice(0, 60) || p.habito || "Sem anotação")}</small>`}</span><span class="sm">${esc(p.hora || "")}</span></a>`).join("")}</div>` : '<p class="lead" style="margin-top:24px">Nenhuma planta esperando. Toda foto feita em Coletar aparece aqui.</p>'}${t.length ? '<button class="lk" id="novaSaida" style="margin-top:14px">Separar as próximas em outra saída</button>' : ""}</div></div><div class="pe">${t.length ? '<a class="go" href="#/entrada/' + encodeURIComponent(lote) + '">Cheguei ao viveiro</a>' : '<a class="go" href="#/coletar">Coletar</a>'}</div>`,
+    html: `<div class="tela nua"><div class="cabe" style="background:var(--rubi)"><button class="ic" data-a="volta" aria-label="Voltar">${ico("back")}</button><h1 class="t" style="font-size:42px;margin-top:18px;color:#fff">${esc(m.length ? m.slice(0, 2).join(" e ") : "Saída")}</h1><p style="margin:6px 0 0">${t.length} ${t.length === 1 ? "planta nova" : "plantas novas"}</p></div>
+<div class="corpo">${lotes.length > 1 ? `<p class="lbl" style="margin-top:18px">Que saída?</p><div class="rola">${lotes.map((k) => chip(esc(rotulo(k)), "", k, k === lote, "data-lote")).join("")}</div>` : ""}${t.length ? `<p class="lbl" style="margin-top:18px">Quem estava junto, vale para todas</p><div class="rola">${eq.map((n) => chip(esc(n.split(" ")[0]), "", n, tem(n), "data-e")).join("")}</div><p class="lbl" style="margin-top:14px">De onde vieram</p><div class="w">${["Silvestre", "Cultivo"].map((o) => chip(o, "", o, or(o), "data-o")).join("")}</div><div style="margin-top:12px">${t.map((p) => `<a class="li" href="#/anotar/${p.uid}">${foto(p.fotos[0])}<span><span class="t">${esc(p.coleta)}</span>${p.nome ? sci(p) : `<small>${esc(p.nota?.split("\n")[0].slice(0, 60) || p.habito || "Sem anotação")}</small>`}</span><span class="sm">${esc(p.hora || "")}</span></a>`).join("")}</div>` : '<p class="lead" style="margin-top:24px">Nenhuma planta nova. Toda foto feita em Coletar aparece aqui.</p>'}${t.length ? '<button class="lk" id="novaSaida" style="margin-top:14px">Separar as próximas em outra saída</button>' : ""}</div></div><div class="pe">${t.length ? '<a class="go" href="#/completar/' + t[0].uid + '">Completar agora</a>' : '<a class="go" href="#/coletar">Coletar</a>'}</div>`,
     monta(r) {
       const nv = $("#novaSaida", r);
-      if (nv) nv.onclick = async () => {
-        await D.salvaCfg({
-          saida: cfg().sigla + "-" + hoje() + "-" + Date.now(),
-          saidaDia: hoje(),
-          loteSelecionado: null,
-        });
-        atual = null;
-        ir("coletar");
-      };
+      if (nv)
+        nv.onclick = async () => {
+          await D.salvaCfg({
+            saida: cfg().sigla + "-" + hoje() + "-" + Date.now(),
+            saidaDia: hoje(),
+            loteSelecionado: null,
+          });
+          atual = null;
+          ir("coletar");
+        };
       r.addEventListener("click", async (e) => {
         const b = e.target.closest("[data-e],[data-o],[data-lote]");
         if (!b) return;
@@ -739,205 +738,177 @@ T.saida = () => {
   };
 };
 
-/* ---- Tarefas ---- */
+/* ---- Tarefas: cada planta aparece uma vez, com o que falta escrito ---- */
+const FALTA = { nome: "nome", origem: "origem", lugar: "lugar" };
+const oFalta = (p) =>
+  D.pendencias(p)
+    .map((k) => `<span class="p mini ama">${FALTA[k]}</span>`)
+    .join("");
 T.tarefas = (f = "") => {
   const t = D.tarefas(),
-    it = [
-      ...(!f || f === "entrada"
-        ? t.entrada.map((p) => [p, "Dar entrada", "ama", "entrada"])
-        : []),
-      ...(!f || f === "nome"
-        ? t.nome
-            .sort(
-              (a, b) =>
-                (b.pn?.res?.length ? 1 : 0) - (a.pn?.res?.length ? 1 : 0),
-            )
-            .map((p) => [
-              p,
-              p.pn?.res?.length
-                ? `${Math.min(3, p.pn.res.length)} ${p.pn.res.length === 1 ? "sugestão" : "sugestões"}`
-                : "Dar nome",
-              "lil",
-              (p.pn?.res?.length ? "foto/" : "nome/") + p.uid,
-            ])
-        : []),
-      ...(!f || f === "conferir"
-        ? t.conferir.map((p) => [p, "Conferir nome", "lil", "conferir"])
-        : []),
-      ...(!f || f === "origem"
-        ? t.origem.map((p) => [p, "Contar a origem", "ver", "caderno/" + p.uid])
-        : []),
-      ...(!f || f === "etiqueta"
-        ? t.etiqueta.map((p) => [
-            p,
-            "Pôr etiqueta",
-            "ped",
-            "etiquetas/" + p.uid,
-          ])
-        : []),
-    ],
-    c = (k, n, l) =>
-      `<a class="p ${f === k ? "on" : ""} ${f === k ? "" : l}" style="box-shadow:none" href="#/tarefas${k ? "/" + k : ""}">${n}</a>`;
+    F = {
+      "": [
+        t.completar,
+        "Completar",
+        "Toque em uma planta. O app pergunta só o que falta.",
+      ],
+      identificar: [
+        t.identificar,
+        "Identificar",
+        "Sem nome, ou só com o gênero.",
+      ],
+      conferir: [
+        t.conferir,
+        "Conferir",
+        "Nomes que outra pessoa precisa confirmar.",
+      ],
+    };
+  if (!F[f]) f = "";
+  const l = F[f][0];
   return {
-    html: `<div class="tela"><h1 class="t">Tarefas</h1><p class="lead" style="margin:10px 0 16px">Qualquer pessoa da equipe pode pegar uma.</p><div class="rola">${c("", "Tudo", "ped")}${c("entrada", "Entrada " + t.entrada.length, "ama")}${c("nome", "Nome " + t.nome.length, "lil")}${c("conferir", "Conferir " + t.conferir.length, "lil")}${c("origem", "Origem " + t.origem.length, "ver")}${c("etiqueta", "Etiqueta " + t.etiqueta.length, "ped")}</div><div style="margin-top:8px">${
-      it
-        .slice(0, 150)
-        .map(
-          ([p, a, l, h]) =>
-            `<a class="li" href="#/${h}">${foto(p.fotos?.[0])}<span><span class="t">${esc(D.codigo(p))}</span><span class="p mini ${l}" style="margin-top:5px">${a}</span></span>${sq(D.partes(p))}</a>`,
-        )
-        .join("") ||
-      '<p class="lead" style="padding:20px 0">Nada por aqui. Tudo em dia.</p>'
-    }</div>${it.length > 150 ? `<p class="sm" style="margin-top:12px">Mostrando 150 de ${it.length}.</p>` : ""}${it.length ? `<p class="sm lin" style="margin-top:14px;align-items:center">${sq([1, 1, 1, 1])} foto, número, nome e origem</p>` : ""}</div>${nav("tarefas")}`,
+    html: `<div class="tela"><h1 class="t">Tarefas</h1><div class="rola" style="margin-top:16px">${Object.entries(
+      F,
+    )
+      .map(
+        ([k, [x, n]]) =>
+          `<a class="p ${f === k ? "on" : ""}" href="#/tarefas${k ? "/" + k : ""}">${n} ${x.length}</a>`,
+      )
+      .join(
+        "",
+      )}</div><p class="lead" style="margin:16px 0 6px">${l.length ? F[f][2] : "Nada por aqui. Tudo em dia."}</p>${l
+      .slice(0, 150)
+      .map(
+        (p) =>
+          `<a class="li" href="#/${f === "conferir" ? "conferir" : f ? (p.pn?.res?.length ? "foto/" : "nome/") + p.uid : "completar/" + p.uid}">${foto(p.fotos?.[0])}<span><span class="t">${esc(D.codigo(p))}</span>${
+            f
+              ? sci(p)
+              : `${p.nome ? sci(p) : ""}<span class="w" style="gap:4px;margin-top:6px;align-items:center"><small style="font-size:13px">Falta</small>${oFalta(p)}</span>`
+          }</span>${ico("arrow", 18)}</a>`,
+      )
+      .join(
+        "",
+      )}${l.length > 150 ? `<p class="sm" style="margin-top:12px">Mostrando 150 de ${l.length}.</p>` : ""}</div>${nav("tarefas")}`,
   };
 };
 
-/* ---- Dar entrada ---- */
-T.entrada = (lote) => {
-  const all = D.tarefas().entrada,
-    k = lote || all[0]?.saida || all[0]?.uid,
-    t = all.filter((p) => (p.saida || p.uid) === k),
-    s = {
-      ids: new Set(t.map((p) => p.uid)),
-      l: cfg().ultLugar || "Quarentena",
-      c: "Conservação",
-    };
+/* ---- Completar: nome, origem e lugar, um depois do outro. Tudo pode ser pulado. ---- */
+let fluxo = null;
+export const saiuDoFluxo = (n) => {
+  if (!["completar", "nome", "foto", "caderno", "lugar", "pronta"].includes(n))
+    fluxo = null;
+};
+const TELA = { nome: "nome/", origem: "caderno/", lugar: "lugar/" },
+  PASSOS = Object.keys(TELA);
+const passo = (id, k) =>
+  fluxo?.id === id && fluxo.l.length > 1
+    ? `<span class="sm" style="white-space:nowrap">${fluxo.l.indexOf(k) + 1} de ${fluxo.l.length}</span>`
+    : "";
+/* Depois de guardar: no caminho, vai para o próximo passo. Fora dele, volta para a ficha. */
+function segue(id, de) {
+  if (fluxo?.id !== id) return ir("planta/" + id, true);
+  const px = fluxo.l[fluxo.l.indexOf(de) + 1];
+  ir(px ? TELA[px] + id : "pronta/" + id);
+}
+T.completar = (id) => {
+  const p = D.P.get(id);
+  if (!p) return falta();
   return {
-    html: `<div class="tela">${cab("Dar entrada")}<div id="en"></div></div><div class="pe"><button class="go" id="eg"></button></div>`,
+    html: '<div class="tela"></div>',
+    monta() {
+      const l = D.pendencias(p);
+      fluxo = { id, l, vi: new Set([...(fluxo?.vi || []), id]) };
+      setTimeout(() => ir(l.length ? TELA[l[0]] + id : "pronta/" + id, true));
+    },
+  };
+};
+T.lugar = (id) => {
+  const p = D.P.get(id);
+  if (!p) return falta();
+  const guarda = async (x) => {
+    if (x && x !== p.lugar) {
+      await D.muda(
+        id,
+        { lugar: x },
+        p.lugar
+          ? { tipo: "lugar", nota: `De ${p.lugar} para ${x}` }
+          : undefined,
+      );
+      await D.salvaCfg({ ultLugar: x });
+      vibra(20);
+    }
+    segue(id, "lugar");
+  };
+  const lg = [
+    ...new Set(
+      [cfg().ultLugar, ...D.LUGARES, ...D.vivas().map((x) => x.lugar)].filter(
+        Boolean,
+      ),
+    ),
+  ];
+  return {
+    html: `<div class="tela">${cab(D.codigo(p), passo(id, "lugar"))}<div class="tp"><h1 class="t">Onde ela<br>está?</h1>${foto(p.fotos[0])}</div><p class="sm" style="margin:12px 0 18px">Toque no lugar e pronto. Dá para mudar quando quiser.</p><div style="display:grid;gap:8px">${lg.map((x) => `<button class="p ${p.lugar === x ? "on" : ""}" data-l="${esc(x)}" style="min-height:56px;justify-content:space-between;padding:0 22px;white-space:normal">${esc(x)}${p.lugar === x ? ico("check", 20) : ""}</button>`).join("")}<button class="p" data-outro style="min-height:56px">${ico("plus", 18)}Outro lugar</button></div></div><div class="pe"><button class="go l" id="ld">Decidir depois</button></div>`,
     monta(r) {
-      const lg = [
-        ...new Set([
-          ...D.LUGARES,
-          ...D.vivas()
-            .map((p) => p.lugar)
-            .filter(Boolean),
-        ]),
-      ];
-      const pinta = () => {
-        const n = s.ids.size;
-        $("#en", r).innerHTML = t.length
-          ? `<h1 class="t" style="font-size:36px"><span style="color:#141414">Para onde ${n === 1 ? "vai" : "vão"}</span><br>${n === 1 ? "esta" : "estas " + n}?</h1><div class="g2" style="gap:6px;margin-top:18px">${t.map((p) => `<button data-p="${p.uid}" aria-pressed="${s.ids.has(p.uid)}" style="display:flex;align-items:center;gap:10px;height:56px;padding-right:10px;background:#fff;opacity:${s.ids.has(p.uid) ? 1 : 0.5}">${foto(p.fotos[0])}<span class="t" style="font-size:16px;flex:1">${esc(p.coleta)}</span>${s.ids.has(p.uid) ? `<span style="color:var(--carmim)">${ico("check", 20, 3)}</span>` : ""}</button>`).join("")}</div><p class="lbl">Lugar</p><div class="w">${lg.map((x) => chip(esc(x), "", x, s.l === x, "data-l")).join("")}<button class="p" data-outro>${ico("plus", 16)}Outro</button></div><p class="lbl">Coleção</p><div class="w">${D.COLECOES.map((x) => chip(x, "", x, s.c === x, "data-col")).join("")}</div>`
-          : '<h1 class="t">Nada para dar entrada</h1><p class="lead" style="margin-top:14px">As plantas fotografadas em Coletar aparecem aqui quando chegam.</p>';
-        hidrata(r);
-        const g = $("#eg", r);
-        g.disabled = !n;
-        g.innerHTML = n
-          ? `${ico("print")}Numerar ${n === 1 ? "esta planta" : `as ${n}`}`
-          : "Escolha as plantas";
-      };
-      pinta();
       r.addEventListener("click", (e) => {
         const b = e.target.closest("button");
         if (!b) return;
-        if (b.dataset.p) {
-          s.ids.has(b.dataset.p)
-            ? s.ids.delete(b.dataset.p)
-            : s.ids.add(b.dataset.p);
-          pinta();
-        }
-        if ("l" in b.dataset) {
-          s.l = b.dataset.v;
-          pinta();
-        }
-        if ("col" in b.dataset) {
-          s.c = b.dataset.v;
-          pinta();
-        }
+        if (b.dataset.l) guarda(b.dataset.l);
         if ("outro" in b.dataset) {
-          const x = prompt("Nome do lugar");
-          if (x?.trim()) {
-            s.l = x.trim();
-            if (!lg.includes(s.l)) lg.push(s.l);
-            pinta();
-          }
+          const x = prompt("Nome do lugar")?.trim();
+          if (x) guarda(x);
         }
       });
-      $("#eg", r).onclick = async (e) => {
-        e.currentTarget.disabled = true;
-        try {
-          const f = await D.numerar(
-            t.map((p) => p.uid).filter((i) => s.ids.has(i)),
-            { lugar: s.l, colecao: s.c },
-          );
-          await D.salvaCfg({ ultLugar: s.l });
-          ir("etiquetas/" + f.map((p) => p.uid).join(","), true);
-        } catch (x) {
-          aviso(x.message, 6000);
-          pinta();
-        }
-      };
+      $("#ld", r).onclick = () => segue(id, "lugar");
+    },
+  };
+};
+T.pronta = (id) => {
+  if (!D.P.get(id)) return falta();
+  return {
+    html: '<div id="pr"></div>',
+    async monta(r) {
+      /* O número sai sozinho. Se faltar internet para reservar, a planta segue com o código da coleta. */
+      if (!D.P.get(id).num) await D.numerar([id]).catch(() => {});
+      if (!r.isConnected) return;
+      const p = D.P.get(id),
+        f = D.pendencias(p),
+        px = D.tarefas().completar.filter(
+          (x) => x.uid !== id && !fluxo?.vi?.has(x.uid),
+        );
+      r.innerHTML = `<div class="tela"><div style="background:var(--carmim);color:#fff;margin:calc(-20px - var(--topo)) -20px 0;padding:calc(56px + var(--topo)) 20px 32px;border-bottom-right-radius:88px"><p style="margin:0 0 10px;font-weight:600" class="lin"><span>${f.length ? "Guardada" : "Pronta"}</span></p><h1 class="t" style="font-size:clamp(46px,17vw,72px);line-height:.9;color:#fff;overflow-wrap:anywhere">${esc(D.codigo(p))}</h1><p class="sci" style="font-size:26px;margin:12px 0 0">${esc(D.nomeDe(p))}</p></div>${f.length ? `<p class="lead" style="margin-top:22px">Ficou para depois: ${f.map((k) => FALTA[k]).join(" e ")}. Está anotado em Tarefas.</p>` : '<p class="lead" style="margin-top:22px">Nome, origem e lugar guardados. Não falta nada.</p>'}<a class="lk" style="margin-top:10px" href="#/planta/${id}">Ver a ficha</a></div><div class="pe col">${px.length ? `<a class="go" href="#/completar/${px[0].uid}">Próxima planta${px.length > 1 ? `, faltam ${px.length}` : ""}${ico("arrow", 20)}</a><a class="go l" style="min-height:52px;font-size:15px" href="#/inicio">Parar por aqui</a>` : '<a class="go" href="#/inicio">Voltar ao início</a>'}</div>`;
     },
   };
 };
 
-/* ---- Etiquetas: uma por vez, com leitura de confirmação ---- */
+/* ---- Etiquetas: quando der tempo. Nada no app depende delas. ---- */
 T.etiquetas = (ids = "") => {
-  const l = ids
-    .split(",")
-    .map((i) => D.P.get(i))
-    .filter((p) => p?.num);
-  if (!l.length) return falta();
-  let i = 0,
-    para,
-    impr = false;
+  const so = ids ? new Set(ids.split(",")) : null,
+    l = D.tarefas().etiqueta.filter((p) => !so || so.has(p.uid));
   return {
-    html: '<div id="et"></div>',
+    html: `<div class="tela">${cab("Etiquetas")}<h1 class="t">${l.length ? `${l.length} para<br>imprimir` : "Nenhuma etiqueta<br>pendente"}</h1><p class="lead" style="margin:12px 0 10px">Faça quando tiver tempo. O resto do app não espera por isso.</p>${l
+      .slice(0, 150)
+      .map(
+        (p) =>
+          `<div class="li"><a href="#/planta/${p.uid}" style="display:contents">${foto(p.fotos[0])}</a><span><span class="t">${esc(D.codigo(p))}</span><small>${esc(p.coleta || p.antigo ? "Na fita: " + (p.coleta || p.antigo) : D.nomeDe(p))}</small></span><button class="p" data-ok="${p.uid}">Já coloquei</button></div>`,
+      )
+      .join(
+        "",
+      )}</div>${l.length ? `<div class="pe"><button class="go" id="im">${ico("print")}Imprimir ${l.length === 1 ? "o par" : l.length + " pares"}</button></div>` : ""}`,
     monta(r) {
-      const fim = () => {
-        para?.();
-        A.desligarCamera();
-      };
-      const pinta = () => {
-        fim();
-        if (i >= l.length) {
-          r.innerHTML = `<div class="tela">${cab("Etiquetas")}<h1 class="t">${l.some((p) => !D.P.get(p.uid).etq) ? "Há etiquetas pendentes" : l.length === 1 ? "Pronto" : `${l.length} plantas prontas`}</h1><p class="lead" style="margin:14px 0 18px">Já fazem parte do acervo. Se faltar o nome, dá para completar depois.</p>${l.map((p) => linha(D.P.get(p.uid))).join("")}</div><div class="pe"><a class="go" href="#/tarefas">Ver tarefas</a></div>`;
-          hidrata(r);
-          return;
-        }
-        const p = (l[i] = D.P.get(l[i].uid));
-        r.innerHTML = `<div class="tela nua"><div class="corpo" style="padding-top:calc(20px + var(--topo))">${cab(l.length > 1 ? `${i + 1} de ${l.length}` : "Etiqueta", l.length > 1 && l.length < 13 ? sq(l.map((_, k) => k <= i)) : "")}</div><div style="background:var(--carmim);color:#fff;padding:26px 24px;border-bottom-right-radius:88px"><p style="margin:0 0 8px;font-weight:600">${esc(p.coleta || p.antigo || "Esta planta")} agora é</p><h1 class="t" style="font-size:clamp(70px,25vw,100px);line-height:.84;color:#fff">${N.sigla(p.fam)}<br>${p.num}${p.sub ? " " + p.sub : ""}</h1><div style="margin-top:22px">${etiqueta(p)}</div></div><div class="corpo" style="display:flex;gap:14px;margin-top:24px;align-items:center">${p.fotos[0] ? `<span class="th" style="width:88px;height:88px"><img data-f="${p.fotos[0]}" alt="A planta desta etiqueta"></span>` : ""}<div><h2 class="t" style="margin:0 0 6px">Amarre nesta planta</h2><p class="sm">${p.coleta ? `Procure a fita com <b>${esc(p.coleta)}</b>. ` : ""}A segunda etiqueta vai enterrada no vaso.</p></div></div><div class="corpo" id="cv" hidden style="margin-top:18px"><div class="vis" style="height:220px"><video playsinline muted></video><div class="mira"></div></div></div></div><div class="pe col"><button class="go" data-cf>${ico(impr ? "qr" : "print")}${impr ? "Ler etiqueta para confirmar" : l.length > 1 ? `Imprimir ${2 * l.length} etiquetas` : "Imprimir o par"}</button><button class="go l" style="min-height:52px;font-size:15px" data-ok>${impr ? "Já amarrei" : "Imprimir depois"}</button></div>`;
-        hidrata(r);
-      };
-      pinta();
+      const im = $("#im", r);
+      if (im)
+        im.onclick = () =>
+          imprimir(l.map((p) => etiqueta(D.P.get(p.uid)).repeat(2)).join(""));
       r.addEventListener("click", async (e) => {
-        if (e.target.closest("[data-cf]")) {
-          if (!impr) {
-            await imprimir(l.map((p) => etiqueta(p).repeat(2)).join(""));
-            impr = true;
-            return pinta();
-          }
-          $("#cv", r).hidden = false;
-          $("#cv", r).scrollIntoView({ block: "center" });
-          const v = $("video", r);
-          try {
-            await A.ligarCamera(v, { alta: false });
-            para = await A.lerQR(v, async (t) => {
-              const q = D.acharNumero(t);
-              if (q?.uid === l[i].uid) {
-                para();
-                vibra([30, 60, 30]);
-                await D.muda(q.uid, { etq: true, visto: hoje() });
-                aviso("Confere: " + D.codigo(q));
-                i++;
-                pinta();
-              } else if (q)
-                aviso("Esta é a " + D.codigo(q) + ". Procure a certa.");
-            });
-          } catch {
-            aviso("A câmera não abriu.");
-          }
-        }
-        if (e.target.closest("[data-ok]")) {
-          if (impr)
-            await D.muda(l[i].uid, { etq: true, manual: true, visto: hoje() });
-          i = impr ? i + 1 : l.length;
-          pinta();
-        }
+        const b = e.target.closest("[data-ok]");
+        if (!b) return;
+        await D.muda(b.dataset.ok, { etq: true, manual: true, visto: hoje() });
+        b.replaceWith(
+          Object.assign(document.createElement("span"), {
+            className: "p mini ver",
+            textContent: "Colocada",
+          }),
+        );
       });
-    },
-    sai() {
-      para?.();
-      A.desligarCamera();
     },
   };
 };
@@ -1000,41 +971,54 @@ T.nome = (id) => {
   const p = D.P.get(id);
   if (!p) return falta();
   let solta;
-  const s = { sel: null, q: p.qual ?? null, lista: [] };
+  const s = { sel: null, q: p.qual || "", lista: [], ha: false };
   return {
-    html: `<div class="tela">${cab(D.codigo(p))}<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h1 class="t">Que planta<br>é esta?</h1><button data-a="verfoto" data-v="${esc(p.fotos[0] || "")}" aria-label="Ampliar foto">${foto(p.fotos[0]).replace('class="th"', 'class="th" style="width:96px;height:96px"')}</button></div>
-<a class="tar lil" href="#/foto/${id}" style="margin-top:18px">${ico("spark", 24)}<span><b>${p.pn?.res?.length && !p.pn.exemplo ? "Ver sugestões do Pl@ntNet" : "Perguntar ao Pl@ntNet"}</b><small>${
-      p.pn?.res?.length && !p.pn.exemplo
-        ? esc(
-            p.pn.res
-              .slice(0, 2)
-              .map((x) => x.nome)
-              .join(", "),
-          )
-        : "Compara a sua foto com milhões de outras"
-    }</small></span>${ico("arrow", 20)}</a>
-<div class="campo f" style="margin-top:12px">${ico("search", 20)}<input id="nb" aria-label="Buscar espécie" placeholder="Digite um pedaço do nome" autocomplete="off" autocapitalize="none" spellcheck="false"><button id="nv" aria-label="Falar o nome">${ico("mic", 22)}</button></div><div id="nz" hidden style="margin-top:10px">${painel("Diga só o nome")}</div><div id="nl"></div>
-<p class="lbl">Quanta certeza?</p><div class="w" id="nc"></div><p class="sm" style="margin-top:16px">Nomes da Flora e Funga do Brasil, sem precisar de internet.</p></div><div class="pe"><button class="go l" id="nn" style="flex:0 0 112px;font-size:15px">Não sei</button><button class="go" id="ns" disabled>Salvar nome</button></div>`,
+    html: `<div class="uma">${cab(D.codigo(p), passo(id, "nome"))}<div class="tp some"><h1 class="t">Que planta<br>é esta?</h1><button data-a="verfoto" data-v="${esc(p.fotos[0] || "")}" aria-label="Ampliar foto">${foto(p.fotos[0])}</button></div>
+<a class="tar lil some" href="#/foto/${id}" style="margin-top:14px;min-height:60px">${ico("spark", 24)}<span><b>${p.pn?.res?.length && !p.pn.exemplo ? "Ver sugestões do Pl@ntNet" : "Perguntar ao Pl@ntNet"}</b></span>${ico("arrow", 20)}</a>
+<div class="campo f" style="margin-top:10px;flex:none">${ico("search", 20)}<input id="nb" aria-label="Buscar espécie" placeholder="Digite um pedaço do nome" autocomplete="off" autocapitalize="none" spellcheck="false"><button id="nv" aria-label="Falar o nome">${ico("mic", 22)}</button></div><div id="nz" hidden style="margin-top:8px;flex:none">${painel("Diga só o nome")}</div><div id="nl" class="lst"></div>
+<div class="cert"><p class="lbl" style="margin:0 0 8px">Quanta certeza?</p><div id="nc" role="group" aria-label="Quanta certeza"></div></div><div class="pes"><button class="go l" id="nn" style="flex:0 0 138px;font-size:15px">Desconhecida</button><button class="go" id="ns" disabled>Salvar</button></div></div>`,
     monta(r) {
       const tem = D.conta();
       const pl = () => {
-          $("#nl", r).innerHTML = s.lista
-            .map((x, i) => {
-              const c = tem(x.nome);
-              return `<button class="sug ${s.sel === x ? "on" : ""}" data-i="${i}"><span><span class="sci">${esc(x.nome)}</span><small>${esc([x.fam, x.pop, x.era ? "antes " + x.era : "", c ? `temos ${c}` : ""].filter(Boolean).join(" · "))}</small></span>${s.sel === x ? ico("check") : ""}</button>`;
-            })
-            .join("");
+          $("#nl", r).innerHTML =
+            (s.lista.length && s.ha
+              ? '<p class="sm" style="margin-top:10px">Usados há pouco</p>'
+              : "") +
+            s.lista
+              .map((x, i) => {
+                const c = tem(x.nome);
+                return `<button class="sug ${s.sel === x ? "on" : ""}" data-i="${i}"><span><span class="sci">${esc(x.nome)}</span><small>${esc([x.fam, x.pop, x.era ? "antes " + x.era : "", c ? `temos ${c}` : ""].filter(Boolean).join(" · "))}</small></span>${s.sel === x ? ico("check") : ""}</button>`;
+              })
+              .join("");
           $("#ns", r).disabled = !s.sel;
         },
         pc = () =>
           ($("#nc", r).innerHTML = [
             ["", "Certeza"],
-            ["cf.", "Parece (cf.)"],
-            ["aff.", "Próxima de (aff.)"],
+            ["cf.", "Parece<small>cf.</small>"],
+            ["aff.", "Próxima<small>aff.</small>"],
           ]
             .map(([v, t]) => chip(t, "", v, s.q === v, "data-q"))
             .join(""));
       pc();
+      /* Antes de digitar, os últimos nomes usados: numa saída, a mesma espécie se repete. */
+      const recentes = async () => {
+        await N.prontos();
+        s.lista = [
+          ...new Set(
+            D.vivas()
+              .filter((x) => x.nome && x.detData && x.uid !== id)
+              .sort((a, b) => b.detData.localeCompare(a.detData))
+              .map((x) => x.nome),
+          ),
+        ]
+          .slice(0, 4)
+          .map((n) => N.aceito(n))
+          .filter(Boolean);
+        s.ha = true;
+        pl();
+      };
+      if (!preNome) recentes();
       const nb = $("#nb", r);
       let tt;
       const livre = (q) => ({
@@ -1047,6 +1031,8 @@ T.nome = (id) => {
         await N.prontos();
         s.sel = null;
         const q = nb.value;
+        if (!q.trim()) return recentes();
+        s.ha = false;
         s.lista = N.buscar(q, { tem });
         if (/^\S{4,} \S{3,}/.test(q) && !s.lista.length) s.lista = [livre(q)];
         pl();
@@ -1060,6 +1046,7 @@ T.nome = (id) => {
         preNome = null;
         N.prontos().then(() => {
           const x = N.aceito(n) || livre(n);
+          s.ha = false;
           s.lista = [x];
           s.sel = x;
           nb.value = x.nome;
@@ -1078,6 +1065,8 @@ T.nome = (id) => {
               .map((n) => N.aceito(n))
               .filter(Boolean);
             s.sel = null;
+            s.ha = false;
+            $("#nz", r).hidden = true;
             pl();
             if (!s.lista.length)
               aviso("Não reconheci. Digite as primeiras letras.");
@@ -1097,12 +1086,12 @@ T.nome = (id) => {
           pl();
         }
       });
-      $("#nn", r).onclick = () => {
-        aviso("Tudo bem. Ela continua na lista para outra pessoa.");
-        volta();
+      $("#nn", r).onclick = async () => {
+        if (!p.nome) await D.muda(id, { semNome: true });
+        if (fluxo?.id !== id) aviso("Tudo bem. Ela fica em Identificar.");
+        segue(id, "nome");
       };
       $("#ns", r).onclick = async () => {
-        if (s.q === null) return aviso("Falta dizer quanta certeza você tem.");
         let { nome, fam } = s.sel;
         if (s.sel.livre) {
           const g = N.exato(nome.split(" ")[0]);
@@ -1115,8 +1104,8 @@ T.nome = (id) => {
         await D.dizerNome(id, nome, fam, s.q);
         const q = D.P.get(id);
         vibra(30);
-        aviso(q.num ? `Agora é ${D.codigo(q)}.` : "Nome guardado.");
-        ir("planta/" + id, true);
+        if (fluxo?.id !== id) aviso(`${D.nomeDe(q)}, guardado.`);
+        segue(id, "nome");
       };
     },
     sai() {
@@ -1209,7 +1198,7 @@ T.foto = (id) => {
 <div class="cand" role="group" aria-label="Candidatas" style="margin-top:12px">${res.map((y, i) => `<button data-c="${i}" class="${i === s.q ? "on" : ""}" aria-pressed="${i === s.q}"><span class="t">${pct(y.p)}</span><span class="sci" style="font-size:16px">${esc(y.nome)}</span></button>`).join("")}</div><div class="bar" aria-hidden="true">${Array.from({ length: 20 }, (_, i) => `<u class="${i < Math.round(x.p * 20) ? "s" : ""}"></u>`).join("")}</div>
 <div class="w" style="margin-top:16px">${c ? `<a class="p mini lil" href="#/temos/${encodeURIComponent(x.nome)}">Já temos ${c}</a>` : '<span class="p mini ama">Ainda não temos</span>'}${x.ufs?.length ? (uf && x.ufs.includes(uf) ? `<span class="p mini ver">Ocorre em ${uf}</span>` : uf ? `<span class="p mini ped" style="white-space:normal">${ico("warn", 16)}Não consta em ${uf}</span>` : `<span class="p mini ver">Ocorre no Brasil</span>`) : `<span class="p mini ped">Sem dados de ocorrência</span>`}</div>
 ${gx ? `<button class="sug" data-gen="${esc(gen)}" style="margin-top:16px"><span><span class="sci">${esc(gen)} sp.</span><small>Se a dúvida for só a espécie, fique no gênero</small></span>${ico("arrow", 20)}</button>` : ""}${res[0].p < 0.5 ? `<button class="tar lil" data-re>${ico("flower", 24)}<span><b>Juntar outra foto</b><small>Uma flor costuma tirar a dúvida</small></span></button>` : ""}<p class="sm" style="margin-top:18px">Identificação por <a class="lk" style="min-height:0" href="https://identify.plantnet.org" target="_blank" rel="noopener">Pl@ntNet</a>, conferida com a Flora do Brasil. Quem decide é você.</p>`;
-          pe.innerHTML = `<a class="go l" style="flex:0 0 122px;font-size:15px" href="#/nome/${id}">Nenhuma</a><button class="go" data-esta>${ico("check")}É esta</button>`;
+          pe.innerHTML = `<a class="go l" style="flex:0 0 122px;font-size:15px" href="#/nome/${id}">Outro nome</a><button class="go" data-esta>${ico("check")}É esta</button>`;
           const rf = $("[data-ref]", box);
           if (rf)
             rf.onscroll = () => {
@@ -1247,7 +1236,10 @@ ${gx ? `<button class="sug" data-gen="${esc(gen)}" style="margin-top:16px"><span
         const d = b.dataset,
           p = { ...D.P.get(id), ...(s.demo ? { pn: s.demo } : {}) };
         if ("fila" in d || "ask" in d) {
-          if (p.restrita) return aviso("Esta planta está marcada como restrita. As fotos não saem do Jardim.");
+          if (p.restrita)
+            return aviso(
+              "Esta planta está marcada como restrita. As fotos não saem do Jardim.",
+            );
           if (!s.sel.size) return aviso("Escolha ao menos uma foto.");
           if ("fila" in d) {
             await D.enfileira(id, [...s.sel]);
@@ -1339,26 +1331,38 @@ T.planta = (id) => {
       b ? `<div><span class="sm">${a}</span><b>${esc(b)}</b></div>` : "",
     mae = p.mae && D.P.get(p.mae),
     fil = [...D.P.values()].filter((x) => x.mae === id),
-    px = !p.nome
-      ? ["nome/" + id, "search", "Dar nome"]
-      : !p.num
-        ? p.antigo
-          ? ["mutirao", "tag", "Dar número"]
-          : ["entrada", "tag", "Dar entrada"]
-        : ["evento/" + id, "plus", "Contar o que aconteceu"];
+    f = D.pendencias(p),
+    viva = p.viva !== false,
+    linhaF = (k, i, n, v, h) =>
+      `<a class="li" href="#/${h}/${id}"><span class="th" style="width:44px;height:44px;${v ? "" : "background:var(--ama);color:var(--preto)"}">${ico(i, 22)}</span><span><small>${n}</small><b style="font-weight:600">${v || "Falta dizer"}</b></span><span class="sm">${v ? "Mudar" : ""}</span></a>`,
+    orig = p.semOrigem
+      ? "Ninguém sabe"
+      : esc(
+          [
+            p.origem,
+            p.mun || p.local || (p.origem ? "sem município" : ""),
+            p.doador && "doação de " + p.doador,
+          ]
+            .filter(Boolean)
+            .join(", "),
+        );
   return {
-    html: `<div class="tela nua"><div class="cabe" style="background:${p.viva === false ? "var(--preto)" : "var(--carmim)"}"><div style="display:flex;justify-content:space-between"><button class="ic" data-a="volta" aria-label="Voltar">${ico("back")}</button><span style="display:flex;gap:8px"><a class="p" href="#/placa/${id}">${ico("print", 18)}Placa</a></span></div><h1 class="t" style="font-size:clamp(38px,14vw,62px);line-height:.9;margin-top:22px;color:#fff;overflow-wrap:anywhere">${esc(D.codigo(p))}</h1><a href="#/nome/${id}" style="display:block;margin-top:12px"><span class="sci" style="font-size:26px">${esc(D.nomeDe(p))}</span></a><p style="margin:6px 0 0;font-size:14px">${esc([p.fam, N.exato(p.nome)?.pop].filter(Boolean).join(", ") || "Toque no nome para dizer qual é")}</p>${p.viva === false ? '<p style="margin:10px 0 0;font-weight:600">Morreu. A história continua guardada.</p>' : ""}</div>
-<div class="corpo"><div class="dl" style="margin-top:12px">${c("Está em", p.lugar)}${c("Coleção", p.colecao)}${c("Veio de", p.mun || (p.semOrigem && "Ninguém sabe") || (p.doador && "Doação de " + p.doador))}${c("Localidade", p.local)}${c("Coleta", p.coleta)}${c("Origem", p.origem)}${c("Data", p.data && diaLongo(p.data))}${c("Como cresce", p.habito)}${c("Ambiente", p.habitat)}${c("Altitude", p.alt != null ? p.alt + " m" : "")}${c("Código antigo", p.num ? p.antigo : "")}${c("Quem coletou", (p.coletores || []).map((x) => x.split(" ")[0]).join(", "))}${c("Identificou", p.det)}</div>${p.ucs?.length ? `<p class="sm lin" style="margin-top:12px">${ico("pin", 16)}<span>Provável unidade de conservação, confira o limite: ${esc(p.ucs.join("; "))}</span></p>` : ""}${p.nota ? `<p class="lead" style="margin-top:14px;white-space:pre-line">${esc(p.nota)}</p>` : ""}
-<div style="display:flex;align-items:center;gap:10px;margin-top:16px"><div class="rola" style="gap:4px;margin:0;padding:0;flex:1">${p.fotos.map((f) => `<button data-a="verfoto" data-v="${f}" aria-label="Ampliar foto">${foto(f)}</button>`).join("")}<button class="th" style="color:#141414" id="mf" aria-label="Adicionar foto">${ico("plus")}</button></div>${sq(D.partes(p))}</div>
-${!D.origemOK(p) && !p.semOrigem ? `<a class="tar ver" href="#/caderno/${id}" style="margin-top:14px">${ico("book", 24)}<span><b>Contar a origem</b></span>${ico("arrow", 20)}</a>` : ""}${mae ? `<p class="sm" style="margin-top:14px">Muda de <a class="lk" href="#/planta/${mae.uid}">${esc(D.codigo(mae))}</a></p>` : ""}${fil.length ? `<p class="sm" style="margin-top:14px">Mudas: ${fil.map((x) => `<a class="lk" href="#/planta/${x.uid}">${esc(D.codigo(x))}</a>`).join(", ")}</p>` : ""}
-${p.sons?.length ? `<div class="w" style="margin-top:14px">${p.sons.map((s, i) => `<button class="p" data-a="toca" data-v="${s}">${ico("mic", 18)}Ouvir áudio${p.sons.length > 1 ? " " + (i + 1) : ""}</button>`).join("")}</div>` : ""}${p.paginas?.length ? `<p class="lbl">Páginas do caderno</p><div class="rola" style="gap:4px">${p.paginas.map((f) => `<button data-a="verfoto" data-v="${f}" aria-label="Ampliar página">${foto(f)}</button>`).join("")}</div>` : ""}${D.origemOK(p) || p.semOrigem ? `<a class="lk" href="#/caderno/${id}" style="margin-top:10px">Corrigir a origem</a>` : ""}<h2 class="t" style="margin-bottom:6px">História</h2>${
+    html: `<div class="tela nua"><div class="cabe" style="background:${p.viva === false ? "var(--preto)" : "var(--carmim)"}"><div style="display:flex;justify-content:space-between"><button class="ic" data-a="volta" aria-label="Voltar">${ico("back")}</button><span style="display:flex;gap:8px"><a class="p" href="#/placa/${id}">${ico("print", 18)}Placa</a></span></div><h1 class="t" style="font-size:clamp(38px,14vw,62px);line-height:.9;margin-top:22px;color:#fff;overflow-wrap:anywhere">${esc(D.codigo(p))}</h1><p style="margin:12px 0 0"><span class="sci" style="font-size:26px">${esc(D.nomeDe(p))}</span></p>${p.fam ? `<p style="margin:6px 0 0;font-size:14px">${esc([p.fam, N.exato(p.nome)?.pop].filter(Boolean).join(", "))}</p>` : ""}${p.viva === false ? '<p style="margin:10px 0 0;font-weight:600">Morreu. A história continua guardada.</p>' : ""}</div>
+<div class="corpo"><div style="margin-top:8px">${linhaF("nome", "search", "Nome", p.nome ? `<span class="sci">${esc(D.nomeDe(p))}</span>` : p.semNome ? "Desconhecida por enquanto" : "", "nome")}${linhaF("origem", "book", "De onde veio", p.origem || p.semOrigem ? orig : "", "caderno")}${linhaF("lugar", "pin", "Onde está", esc(p.lugar || ""), "lugar")}</div><div class="dl" style="margin-top:6px">${c("Coleta", p.coleta)}${c("Coleção", p.colecao)}${c("Localidade", p.mun ? p.local : "")}${c("Data", p.data && diaLongo(p.data))}${c("Como cresce", p.habito)}${c("Ambiente", p.habitat)}${c("Altitude", p.alt != null ? p.alt + " m" : "")}${c("Código antigo", p.num ? p.antigo : "")}${c("Quem coletou", (p.coletores || []).map((x) => x.split(" ")[0]).join(", "))}${c("Identificou", p.det)}</div>${p.ucs?.length ? `<p class="sm lin" style="margin-top:12px">${ico("pin", 16)}<span>Provável unidade de conservação, confira o limite: ${esc(p.ucs.join("; "))}</span></p>` : ""}${p.nota ? `<p class="lead" style="margin-top:14px;white-space:pre-line">${esc(p.nota)}</p>` : ""}
+<div style="display:flex;align-items:center;gap:10px;margin-top:16px"><div class="rola" style="gap:4px;margin:0;padding:0;flex:1">${p.fotos.map((f) => `<button data-a="verfoto" data-v="${f}" aria-label="Ampliar foto">${foto(f)}</button>`).join("")}<button class="th" style="color:#141414" id="mf" aria-label="Adicionar foto">${ico("plus")}</button></div></div>
+${mae ? `<p class="sm" style="margin-top:14px">Muda de <a class="lk" href="#/planta/${mae.uid}">${esc(D.codigo(mae))}</a></p>` : ""}${fil.length ? `<p class="sm" style="margin-top:14px">Mudas: ${fil.map((x) => `<a class="lk" href="#/planta/${x.uid}">${esc(D.codigo(x))}</a>`).join(", ")}</p>` : ""}
+${p.sons?.length ? `<div class="w" style="margin-top:14px">${p.sons.map((s, i) => `<button class="p" data-a="toca" data-v="${s}">${ico("mic", 18)}Ouvir áudio${p.sons.length > 1 ? " " + (i + 1) : ""}</button>`).join("")}</div>` : ""}${p.paginas?.length ? `<p class="lbl">Páginas do caderno</p><div class="rola" style="gap:4px">${p.paginas.map((f) => `<button data-a="verfoto" data-v="${f}" aria-label="Ampliar página">${foto(f)}</button>`).join("")}</div>` : ""}<h2 class="t" style="margin-bottom:6px">História</h2>${
       D.historia(id)
         .map((h) => {
           const [t, i, l] = D.TIPOS[h.tipo] || [h.tipo, "file", "ped"];
           return `<div class="hi"><span class="${l}">${ico(i)}</span><p><b>${esc(t)}</b><br><span class="sm" style="font-size:14px">${esc([h.nota, h.por?.split(" ")[0]].filter(Boolean).join(", "))}</span></p><span class="sm">${esc(dia(h.data))}</span></div>`;
         })
         .join("") || '<p class="sm">Ainda sem história.</p>'
-    }</div></div><input type="file" accept="image/*" id="fi" hidden><div class="pe"><a class="go" href="#/${px[0]}">${ico(px[1])}${px[2]}</a>${px[0].startsWith("evento") ? "" : `<a class="go k" style="flex:0 0 60px;padding:0" href="#/evento/${id}" aria-label="Contar o que aconteceu">${ico("plus")}</a>`}</div>`,
+    }</div></div><input type="file" accept="image/*" id="fi" hidden><div class="pe">${
+      viva && f.length
+        ? `<a class="go" href="#/completar/${id}">Completar a ficha</a><a class="go k" style="flex:0 0 60px;padding:0" href="#/evento/${id}" aria-label="Contar o que aconteceu">${ico("plus")}</a>`
+        : `<a class="go" href="#/evento/${id}">${ico("plus")}Contar o que aconteceu</a>`
+    }</div>`,
     monta(r) {
       $("#mf", r).onclick = () => $("#fi", r).click();
       $("#fi", r).onchange = async (e) => {
@@ -1520,7 +1524,7 @@ T.evento = (id, pre = "") => {
                 .map((x) => chip(esc(x), "", x, s.v === x, "data-l"))
                 .join("")}</div>`
             : s.t === "divisao"
-              ? `<p class="lbl">Quantas mudas novas?</p><div class="w">${[1, 2, 3, 4, 5, 6].map((n) => chip(n, "", n, s.n === n, "data-n")).join("")}</div><p class="sm" style="margin-top:10px">Cada muda ganha o mesmo número com uma letra e etiqueta própria.</p>`
+              ? `<p class="lbl">Quantas mudas novas?</p><div class="w">${[1, 2, 3, 4, 5, 6].map((n) => chip(n, "", n, s.n === n, "data-n")).join("")}</div><p class="sm" style="margin-top:10px">Cada muda ganha o mesmo número com uma letra.</p>`
               : s.t === "morte"
                 ? '<p class="sm" style="margin-top:14px">Ela sai das listas, mas a história e o número ficam guardados para sempre.</p>'
                 : "";
@@ -1614,10 +1618,11 @@ T.evento = (id, pre = "") => {
               data: dt,
               nota,
             });
-            return ir(
-              "etiquetas/" + [id, ...f.map((x) => x.uid)].join(","),
-              true,
+            aviso(
+              `${f.length === 1 ? "Muda guardada" : f.length + " mudas guardadas"}. As etiquetas ficam em Etiquetas.`,
+              5000,
             );
+            return ir("planta/" + id, true);
           }
           vibra(30);
           aviso("Guardado.");
@@ -1650,7 +1655,9 @@ T.ler = () => {
           const p = D.acharNumero(e.target.value);
           p
             ? mostra(p)
-            : aviso("Não achei, ou há mais de uma. Digite o código inteiro, com a letra.");
+            : aviso(
+                "Não achei, ou há mais de uma. Digite o código inteiro, com a letra.",
+              );
         };
       };
       const mostra = (p) => {
@@ -1735,8 +1742,8 @@ T.ler = () => {
                   },
                   { tipo: "nome", nota: "Lido na placa antiga" },
                 );
-              await D.numerar([p.uid], { lugar: cfg().ultLugar || "" });
-              ir("etiquetas/" + p.uid);
+              await D.numerar([p.uid]).catch(() => {});
+              ir("completar/" + p.uid);
             };
           }
         } catch (z) {
@@ -1885,7 +1892,11 @@ T.ronda = () => {
         };
       const anda = async () => {
         const old = cfg().ronda;
-        if (old?.l === l && old.vi.length && confirm("Continuar a ronda que você começou aqui?")) {
+        if (
+          old?.l === l &&
+          old.vi.length &&
+          confirm("Continuar a ronda que você começou aqui?")
+        ) {
           base = old.base;
           vi = new Set(old.vi);
           fora = new Set(old.fora);
@@ -1904,7 +1915,10 @@ T.ronda = () => {
         let ult = "";
         const viu = async (t) => {
           const p = D.acharNumero(t);
-          if (!p) return aviso("Não achei, ou há mais de uma. Digite o código inteiro, com a letra.");
+          if (!p)
+            return aviso(
+              "Não achei, ou há mais de uma. Digite o código inteiro, com a letra.",
+            );
           if (vi.has(p.uid) && p.lugar === l) return;
           vi.add(p.uid);
           vibra(40);
@@ -2005,8 +2019,8 @@ T.mutirao = () => {
               fotos: [x],
               etapa: "jardim",
             });
-          await D.numerar([p.uid], { lugar: cfg().ultLugar || "" });
-          ir("etiquetas/" + p.uid);
+          await D.numerar([p.uid]).catch(() => {});
+          ir("completar/" + p.uid);
         } catch (z) {
           aviso(z.message);
         }
@@ -2042,8 +2056,8 @@ T.mutirao = () => {
           const b = e.target.closest("[data-u]");
           if (b)
             try {
-              await D.numerar([b.dataset.u]);
-              ir("etiquetas/" + b.dataset.u);
+              await D.numerar([b.dataset.u]).catch(() => {});
+              ir("completar/" + b.dataset.u);
             } catch (z) {
               aviso(z.message, 6000);
             }
@@ -2057,17 +2071,37 @@ T.mutirao = () => {
 T.caderno = (id) => {
   const p = D.P.get(id);
   if (!p) return falta();
-  let solta;
   const s = {
     o: p.origem === "Doação" ? "" : p.origem || "",
     mun: p.mun || "",
   };
   return {
-    html: `<div class="tela">${cab(D.codigo(p))}<h1 class="t">De onde ela veio?</h1><div class="g2" id="co" style="margin-top:18px"></div><div id="cd"></div><div style="margin-top:18px">${painel("Leia o caderno em voz alta")}</div><button class="p" id="cf" style="min-height:52px;width:100%;margin-top:8px">${ico("cam", 20)}Guardar foto da página</button><label class="lbl" style="display:block">Foi doação? Quem doou<span class="campo" style="margin-top:7px"><input id="doador" value="${esc(p.doador || "")}" placeholder="Deixe vazio se não foi" autocomplete="off"></span></label><details style="margin-top:18px"><summary class="lk" style="cursor:pointer">Ponto exato e restrição</summary><label class="lbl" style="display:block">Localidade<span class="campo" style="margin-top:7px"><input id="localidade" value="${esc(p.local || "")}" placeholder="Estrada, sítio, trilha" autocomplete="off"></span></label><div class="g2" style="gap:8px"><label class="lbl">Latitude<span class="campo" style="margin-top:7px"><input id="latitude" inputmode="text" value="${esc(p.lat ?? "")}" placeholder="-23,93"></span></label><label class="lbl">Longitude<span class="campo" style="margin-top:7px"><input id="longitude" inputmode="text" value="${esc(p.lng ?? "")}" placeholder="-47,07"></span></label></div><label class="p" style="margin-top:14px;white-space:normal;min-height:60px"><input type="checkbox" id="restrita" ${p.restrita ? "checked" : ""} style="width:22px;height:22px;accent-color:#C12725">Planta visada: esconder o lugar em etiquetas e fora do Jardim</label></details><p class="sm" style="margin-top:10px">Letra de mão ainda engana o computador. Ler em voz alta é mais rápido e mais certo.</p></div><input type="file" accept="image/*" capture="environment" id="ci" hidden><datalist id="cm"></datalist><div class="pe"><button class="go" id="cs">Guardar origem</button></div>`,
+    html: `<div class="tela">${cab(D.codigo(p), passo(id, "origem"))}<div class="tp"><h1 class="t">De onde<br>ela veio?</h1>${foto(p.fotos[0])}</div><div class="g3" id="co" style="margin-top:18px"></div><div id="cd"></div><details style="margin-top:20px"><summary class="lk" style="cursor:pointer">Mais detalhes, se tiver</summary>${[
+      ["doador", "Quem doou, se foi doação", p.doador, 'autocomplete="off"'],
+      [
+        "cn",
+        "Número de coleta no caderno",
+        p.coleta,
+        'placeholder="MFM 87" autocomplete="off"',
+      ],
+      [
+        "localidade",
+        "Localidade",
+        p.local,
+        'placeholder="Estrada, sítio, trilha" autocomplete="off"',
+      ],
+    ]
+      .map(
+        ([k, l, v, x]) =>
+          `<label class="lbl" style="display:block;margin-top:16px">${l}<span class="campo" style="margin-top:7px"><input id="${k}" value="${esc(v || "")}" ${x}></span></label>`,
+      )
+      .join(
+        "",
+      )}<div class="g2" style="gap:8px;margin-top:16px"><label class="lbl" style="margin:0">Latitude<span class="campo" style="margin-top:7px"><input id="latitude" value="${esc(p.lat ?? "")}" placeholder="-23,93"></span></label><label class="lbl" style="margin:0">Longitude<span class="campo" style="margin-top:7px"><input id="longitude" value="${esc(p.lng ?? "")}" placeholder="-47,07"></span></label></div><p class="lbl">Coleção</p><div class="w" id="ck">${D.COLECOES.map((x) => chip(x, "", x, (p.colecao || "Conservação") === x, "data-k")).join("")}</div><button class="p" id="cf" style="min-height:52px;width:100%;margin-top:18px">${ico("cam", 20)}Fotografar a página do caderno</button><label class="p" style="margin-top:10px;white-space:normal;min-height:60px"><input type="checkbox" id="restrita" ${p.restrita ? "checked" : ""} style="width:22px;height:22px;accent-color:#C12725">Planta visada: esconder o lugar em etiquetas e fora do Jardim</label></details></div><input type="file" accept="image/*" capture="environment" id="ci" hidden><datalist id="cm"></datalist><div class="pe"><button class="go l" id="cp" style="flex:0 0 138px;font-size:15px">Pular</button><button class="go" id="cs">Salvar</button></div>`,
     monta(r) {
       const val = (k) => $("#" + k, r)?.value.trim() ?? "";
       const guarda = () => {
-        for (const k of ["cn", "cq", "cw", "cy", "cz"])
+        for (const k of ["cq", "cw", "cy"])
           if ($("#" + k, r)) s[k] = $("#" + k, r).value;
       };
       const pinta = () => {
@@ -2079,7 +2113,7 @@ T.caderno = (id) => {
         ]
           .map(
             ([t, i, l]) =>
-              `<button class="te ${s.o === t ? "on" : l}" style="min-height:88px" data-o="${t}" aria-pressed="${s.o === t}">${ico(i, 28)}${t}</button>`,
+              `<button class="te ${s.o === t ? "on" : l}" style="min-height:84px;padding:12px;font-size:14px" data-o="${t}" aria-pressed="${s.o === t}">${ico(i, 28)}${t}</button>`,
           )
           .join("");
         const cp = (k, l, v, x = "") =>
@@ -2096,12 +2130,11 @@ T.caderno = (id) => {
               ) +
               cp(
                 "cy",
-                "Data, se souber",
+                "Dia da coleta, se souber",
                 p.data,
                 `type="date" max="${hoje()}"`,
               ) +
-              cp("cq", "Quem coletou", (p.coletores || []).join(", ")) +
-              cp("cn", "Número de coleta", p.coleta, 'placeholder="MFM 87"');
+              cp("cq", "Quem coletou", (p.coletores || []).join(", "));
       };
       pinta();
       A.ondeE(0, 0).catch(() => {});
@@ -2119,7 +2152,14 @@ T.caderno = (id) => {
           s.o = b.dataset.o;
           pinta();
         }
+        const k = e.target.closest("[data-k]");
+        if (k) {
+          s.k = k.dataset.v;
+          for (const x of $("#ck", r).children)
+            x.setAttribute("aria-pressed", x === k);
+        }
       });
+      $("#cp", r).onclick = () => segue(id, "origem");
       $("#cf", r).onclick = () => $("#ci", r).click();
       $("#ci", r).onchange = async (e) => {
         const a = e.target.files[0];
@@ -2134,33 +2174,8 @@ T.caderno = (id) => {
           aviso(z.message);
         }
       };
-      solta = ligaVoz(r, {
-        audio: (som) => guardaSom(id, som),
-        async fim(t, som) {
-          if (!t) return;
-          const q = D.P.get(id);
-          await D.muda(id, { nota: [q.nota, t].filter(Boolean).join("\n") });
-          const ms = [...$("#cm", r).children].map((o) => o.value),
-            nt = " " + norm(t).replace(/[^a-z ]/g, " ") + " ",
-            m = ms
-              .filter((x) => {
-                const y = norm(x.replace(/, ..$/, ""));
-                return y.length > 4 && nt.includes(" " + y + " ");
-              })
-              .sort(
-                (a, b) =>
-                  b.length - a.length ||
-                  (/(SP|PR|SC|RJ|ES|MG)$/.test(a) ? -1 : 1),
-              )[0];
-          pinta();
-          if (m && $("#cw", r) && !val("cw")) {
-            $("#cw", r).value = m;
-            aviso("Entendi " + m + ". Confira.");
-          }
-        },
-      });
       $("#cs", r).onclick = async () => {
-        if (!s.o) return aviso("Escolha de onde ela veio.");
+        if (!s.o) return aviso("Toque em Silvestre, Cultivo ou Ninguém sabe.");
         const la = val("latitude").replace(",", "."),
           lo = val("longitude").replace(",", ".");
         if (!!la !== !!lo || !(Math.abs(+la) <= 90 && Math.abs(+lo) <= 180))
@@ -2184,13 +2199,14 @@ T.caderno = (id) => {
           doador: val("doador"),
           aquisicao: val("doador") ? "Doação" : "",
           restrita: $("#restrita", r).checked,
+          ...(s.k ? { colecao: s.k } : {}),
+          ...(val("cn") ? { coleta: val("cn") } : {}),
           semOrigem: false,
         };
         if (s.o === "Ninguém sabe") c.semOrigem = true;
         else {
           if (val("cw")) c.mun = val("cw");
           if (val("cy")) c.data = val("cy");
-          if (val("cn")) c.coleta = val("cn");
           if (val("cq"))
             c.coletores = val("cq")
               .split(/[,;]/)
@@ -2201,12 +2217,9 @@ T.caderno = (id) => {
           tipo: "origem",
           nota: [s.o, c.mun, c.doador].filter(Boolean).join(", "),
         });
-        aviso("Origem guardada.");
-        volta();
+        if (fluxo?.id !== id) aviso("Origem guardada.");
+        segue(id, "origem");
       };
-    },
-    sai() {
-      solta?.();
     },
   };
 };
@@ -2305,7 +2318,9 @@ T.conferir = () => {
           if (!b) return;
           if (b.dataset.x === "s") {
             if (cfg().servidor && !cfg().curador)
-              return aviso("Só a curadoria confirma nomes. Você pode sugerir outro em Corrigir.");
+              return aviso(
+                "Só a curadoria confirma nomes. Você pode sugerir outro em Corrigir.",
+              );
             if (!p.detId) {
               await D.muda(p.uid, { detId: crypto.randomUUID() });
               return pinta();
@@ -2358,12 +2373,13 @@ T.ajustes = () => {
 ${cfg().servidor ? "" : '<h2 class="t">Exemplos</h2><div class="w"><button class="p" data-a="exemplos">Pôr exemplos</button><button class="p" data-a="limpaEx">Tirar exemplos</button></div>'}<p class="sm" style="margin-top:28px">Versão ${VERSAO}. Voz: Kroko ASR, CC-BY-SA. Nomes: Flora e Funga do Brasil, JBRJ. Mapas: IBGE e MMA. Identificação: Pl@ntNet. <a class="lk" style="min-height:0;font-size:13px" href="creditos.html">Fontes e licenças</a></p></div>`,
     monta(r) {
       const cn = $("#cancelar", r);
-      if (cn) cn.onclick = async () => {
-        for (const p of D.vivas())
-          if (p.pedido && p.pedido.por === cfg().usuario)
-            await D.muda(p.uid, { pedido: null });
-        ir("ajustes", true);
-      };
+      if (cn)
+        cn.onclick = async () => {
+          for (const p of D.vivas())
+            if (p.pedido && p.pedido.por === cfg().usuario)
+              await D.muda(p.uid, { pedido: null });
+          ir("ajustes", true);
+        };
       const pv = async () => {
         const g = await A.vozGuardada(),
           e = $("#vs", r);
@@ -2395,9 +2411,7 @@ ${cfg().servidor ? "" : '<h2 class="t">Exemplos</h2><div class="w"><button class
           ) &&
           !/^http:\/\/localhost/.test(url)
         )
-          return aviso(
-            "Este código não é do servidor do Jardim.",
-          );
+          return aviso("Este código não é do servidor do Jardim.");
         if (!token) return aviso("Este código está incompleto.");
         if (!navigator.onLine) return aviso("Conecte para testar o servidor.");
         if (D.estado.enviando) return aviso("Aguarde o envio.");
@@ -2405,7 +2419,9 @@ ${cfg().servidor ? "" : '<h2 class="t">Exemplos</h2><div class="w"><button class
         try {
           const j = await D.servidor("oi", {}, 15000, { url, token });
           if (cfg().acervo && cfg().acervo !== j.acervo)
-            throw Error("Este código é de outro acervo. Peça ajuda antes de continuar.");
+            throw Error(
+              "Este código é de outro acervo. Peça ajuda antes de continuar.",
+            );
           if (cfg().usuario && cfg().usuario !== j.usuario)
             throw Error("Este celular já está ligado com outra pessoa.");
           if (

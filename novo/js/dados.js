@@ -283,6 +283,7 @@ export const numerar = (ids, campos = {}) =>
             etapa: "jardim",
             entrada: hoje(),
             etq: false,
+            colecao: p.colecao || "Conservação",
             ...campos,
           },
           { tipo: "entrada", nota: campos.lugar || p.lugar || "" },
@@ -387,6 +388,7 @@ export async function dizerNome(id, nome, fam, qual, extra = {}) {
       det: CFG.nome,
       detData: hoje(),
       conf: false,
+      semNome: false,
       pnAcerto: ac,
       ...extra,
     },
@@ -461,18 +463,31 @@ export const conta = () => {
     return m.get(n);
   };
 };
+/* O que ainda falta dizer sobre a planta. Número e etiqueta não entram: nunca travam o resto. */
+export const pendencias = (p) =>
+  [
+    !p.nome && !p.semNome && "nome",
+    !p.origem && !p.semOrigem && "origem",
+    !p.lugar && "lugar",
+  ].filter(Boolean);
 export const tarefas = () => {
   const v = vivas();
   return {
-    entrada: v.filter((p) => !p.num && !p.antigo),
-    nome: v.filter(
-      (p) => (p.num || p.antigo) && (!p.nome || !p.nome.includes(" ")),
-    ),
-    origem: v.filter(
-      (p) => (p.num || p.antigo) && !origemOK(p) && !p.semOrigem,
-    ),
+    completar: v
+      .filter((p) => pendencias(p).length)
+      .sort((a, b) =>
+        (
+          (a.data || "") +
+          (a.hora || "") +
+          (a.coleta || a.num || "")
+        ).localeCompare(
+          (b.data || "") + (b.hora || "") + (b.coleta || b.num || ""),
+          "pt",
+          { numeric: true },
+        ),
+      ),
+    identificar: v.filter((p) => (p.nome ? !p.nome.includes(" ") : p.semNome)),
     conferir: v.filter((p) => p.nome && p.conf === false),
-    numerar: v.filter((p) => !p.num && p.antigo),
     etiqueta: v.filter((p) => p.num && !p.etq),
   };
 };
