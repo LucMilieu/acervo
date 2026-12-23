@@ -55,7 +55,18 @@ export async function hidrata(r = document) {
 const cab = (t, d = "") =>
   `<div class="cab"><button class="ic" data-a="volta" aria-label="Voltar">${ico("back")}</button><b>${esc(t)}</b><span>${d}</span></div>`;
 const nav = (o) =>
-  `<nav class="nv" aria-label="Principal">${[["inicio", "home", "Início"], ["tarefas", "list", "Tarefas"], 0, ["acervo", "grid", "Acervo"], ["ler", "qr", "Ler placa"]].map((x) => (x ? `<a href="#/${x[0]}" class="${x[0] === o ? "on" : ""}" ${x[0] === o ? 'aria-current="page"' : ""}>${ico(x[1])}${x[2]}</a>` : `<a href="#/coletar" class="co">${ico("cam", 28)}Coletar</a>`)).join("")}</nav>`;
+  `<nav class="nv" aria-label="Principal">${[
+    ["inicio", "home", "Início"],
+    ["tarefas", "list", "Tarefas"],
+    ["coletar", "cam", "Coletar"],
+    ["acervo", "grid", "Acervo"],
+    ["ler", "placa", "Ler placa"],
+  ]
+    .map(
+      (x) =>
+        `<a href="#/${x[0]}" class="${x[0] === o ? "on" : ""}" ${x[0] === o ? 'aria-current="page"' : ""}>${ico(x[1])}${x[2]}</a>`,
+    )
+    .join("")}</nav>`;
 const chip = (t, a, v, on, x = "") =>
   `<button class="p" data-a="${a}" data-v="${esc(v)}" aria-pressed="${!!on}" ${x}>${t}</button>`;
 const sci = (p) => `<span class="sci">${esc(D.nomeDe(p))}</span>`;
@@ -327,12 +338,17 @@ T.inicio = () => {
       )}<b>Jardim<br>Botânico<br>Mborayhu</b><a href="#/ajustes" aria-label="Ajustes" class="ic" style="position:absolute;right:16px;top:calc(16px + var(--topo));color:#141414;box-shadow:none">${ico("gear")}</a></div>
 <div class="tela" style="min-height:0"><h1 class="t" style="font-size:52px;line-height:.9">acervo vivo</h1>
 ${cfg().servidor ? `<p class="sm lin" style="margin-top:12px">${ico(s ? "file" : "check", 16, 2.6)}<span>${s ? `${s} ${s === 1 ? "coisa" : "coisas"} para enviar. Vai sozinho quando houver internet.` : cfg().ultimaTroca ? "Última troca: " + new Date(cfg().ultimaTroca).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "Aguardando primeira troca."}${D.estado.erro ? " " + esc(D.estado.erro) : ""}</span></p>` : teste()}
+<div class="portas"><a href="#/coletar" style="background:var(--carmim)"><small>No campo</small>${ico("cam", 38)}<b class="t">Coletar</b><small>Foto e código na fita. O resto fica para depois.</small></a>${
+      nv.length
+        ? `<a href="#/tarefas" style="background:var(--preto)"><small>Depois do campo</small>${ico("lapis", 38)}<b class="t">Completar</b><small>${t.completar.length ? `${t.completar.length} ${t.completar.length === 1 ? "planta espera" : "plantas esperam"} nome, origem ou lugar.` : "Tudo completo por enquanto."}</small></a>`
+        : `<a href="#/galeria" style="background:var(--preto)"><small>Depois do campo</small>${ico("img", 38)}<b class="t">Usar fotos</b><small>Já fotografou? Escolha as fotos do celular.</small></a>`
+    }</div>
 ${
   !nv.length
-    ? `<h2 class="t">Comece por aqui</h2><a class="tar ama" href="#/coletar">${ico("cam", 24)}<span><b>Registrar uma planta</b><small>Uma foto basta</small></span></a>${cfg().servidor ? "" : `<button class="tar lil" data-a="exemplos">${ico("grid", 24)}<span><b>Ver com exemplos</b><small>12 plantas inventadas</small></span></button>`}<a class="tar ver" href="#/ajustes">${ico("book", 24)}<span><b>Trazer o acervo atual</b><small>Só lê a planilha, não muda nada nela</small></span></a>`
-    : `<h2 class="t">Falta fazer</h2>${tar("ama", "warn", D.conflitos().length, "Duas versões", "Escolha qual está certa", "duvidas")}${tar("ama", "list", t.completar.length, "Completar", "Falta nome, origem ou lugar", "tarefas")}${tar("lil", "search", t.identificar.length, "Identificar", pn ? `${pn} já ${pn === 1 ? "tem sugestão" : "têm sugestões"} do Pl@ntNet` : "Sem nome, ou só com o gênero", "tarefas/identificar")}${tar("lil", "check", t.conferir.length, "Conferir nomes", "Falta outra pessoa confirmar", "conferir")}${t.completar.length + t.identificar.length + t.conferir.length ? "" : '<p class="lead">Nada pendente. Tudo em dia.</p>'}`
+    ? `<h2 class="t">Ou comece por aqui</h2>${cfg().servidor ? "" : `<button class="tar lil" data-a="exemplos">${ico("grid", 24)}<span><b>Ver com exemplos</b><small>12 plantas inventadas</small></span></button>`}<a class="tar ver" href="#/ajustes">${ico("book", 24)}<span><b>Trazer o acervo atual</b><small>Só lê a planilha, não muda nada nela</small></span></a>`
+    : `${D.conflitos().length + t.identificar.length + t.conferir.length ? '<h2 class="t">Também falta</h2>' : ""}${tar("ama", "warn", D.conflitos().length, "Duas versões", "Escolha qual está certa", "duvidas")}${tar("lil", "search", t.identificar.length, "Identificar", pn ? `${pn} já ${pn === 1 ? "tem sugestão" : "têm sugestões"} do Pl@ntNet` : "Sem nome, ou só com o gênero", "tarefas/identificar")}${tar("lil", "check", t.conferir.length, "Conferir nomes", "Falta outra pessoa confirmar", "conferir")}`
 }
-<h2 class="t">Atalhos</h2><div class="g2"><a class="te ped" href="#/temos">${ico("search", 30)}Já temos essa?</a><a class="te ped" href="#/ronda">${ico("walk", 30)}Ronda</a><a class="te ped" href="#/etiquetas">${ico("tag", 30)}<span>Etiquetas${t.etiqueta.length ? `<small style="display:block;font-weight:400">${t.etiqueta.length} para imprimir</small>` : ""}</span></a><a class="te ped" href="#/mutirao">${ico("grid", 30)}Mutirão</a><a class="te ped" href="#/papelada">${ico("file", 30)}Papelada</a><a class="te ped" href="#/galeria">${ico("img", 30)}Fotos do celular</a></div></div>${nav("inicio")}`,
+<h2 class="t">Atalhos</h2><div class="g2"><a class="te ped" href="#/temos">${ico("search", 30)}Já temos essa?</a><a class="te ped" href="#/ronda">${ico("walk", 30)}Ronda</a><a class="te ped" href="#/etiquetas">${ico("tag", 30)}<span>Etiquetas${t.etiqueta.length ? `<small style="display:block;font-weight:400">${t.etiqueta.length} para imprimir</small>` : ""}</span></a><a class="te ped" href="#/mutirao">${ico("grupo", 30)}Mutirão</a><a class="te ped" href="#/papelada">${ico("file", 30)}Papelada</a><a class="te ped" href="#/galeria">${ico("img", 30)}Fotos do celular</a></div></div>${nav("inicio")}`,
   };
 };
 
@@ -2107,9 +2123,9 @@ T.caderno = (id) => {
       const pinta = () => {
         guarda();
         $("#co", r).innerHTML = [
-          ["Silvestre", "leaf", "ver"],
-          ["Cultivo", "split", "ver"],
-          ["Ninguém sabe", "eye", "ped"],
+          ["Silvestre", "mata", "ver"],
+          ["Cultivo", "vaso", "ver"],
+          ["Ninguém sabe", "duvida", "ped"],
         ]
           .map(
             ([t, i, l]) =>

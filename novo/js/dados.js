@@ -40,7 +40,7 @@ export const TIPOS = {
   visto: ["Só passei para ver", "eye", "ped"],
   morte: ["Morreu", "dead", "ped"],
   coleta: ["Coletada", "cam", "ver"],
-  entrada: ["Entrou no Jardim", "tag", "ama"],
+  entrada: ["Entrou no Jardim", "vaso", "ama"],
   nome: ["Ganhou nome", "search", "lil"],
   origem: ["Origem contada", "book", "ver"],
   conferido: ["Nome conferido", "check", "lil"],

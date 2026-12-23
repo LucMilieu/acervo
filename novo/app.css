@@ -302,18 +302,6 @@ nav.nv {
   color: var(--carmim);
   font-weight: 700;
 }
-.nv a.co {
-  width: 88px;
-  height: 88px;
-  margin-top: -34px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--carmim);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
-  gap: 2px;
-}
 .mos {
   position: relative;
   display: grid;
@@ -1042,4 +1030,37 @@ body:has(.cam) #aviso {
 }
 .teclado #nova {
   display: none;
+}
+
+/* Duas portas do mesmo tamanho: no campo e depois do campo */
+.portas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 22px;
+}
+.portas a {
+  color: #fff;
+  padding: 16px;
+  min-height: 196px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.portas a:last-child {
+  border-bottom-right-radius: 56px;
+}
+.portas .t {
+  font-size: clamp(22px, 6.6vw, 28px);
+  margin-top: auto;
+}
+.portas small {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.portas small:first-child {
+  font-weight: 600;
+}
+.portas a:active {
+  transform: scale(0.98);
 }

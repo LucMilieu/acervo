@@ -1,5 +1,5 @@
 /* Mude BUILD a cada versão. Voz e leitor de placa ficam em caches próprios, para não baixar de novo. */
-const BUILD = "teste-3",
+const BUILD = "teste-4",
   P = "jbm-novo:",
   CACHE = P + BUILD,
   PESO = P + "peso-2";
