@@ -81,7 +81,7 @@ h1{font:800 17mm/.95 Lettera;letter-spacing:-.025em;color:#C12725;margin:0}h2{fo
 .g{display:grid;grid-template-columns:repeat(8,1fr);gap:1.2mm}.g div{background:#efedec;padding:3.5mm 3mm;height:34mm;display:flex;flex-direction:column;justify-content:space-between;font-weight:600;font-size:3mm;line-height:1.2}
 .g svg{width:14mm;height:14mm}.c{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2mm}.c div{height:27mm;display:flex;align-items:center;justify-content:center;gap:5mm}.c svg{width:13mm;height:13mm}
 .r{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;margin-top:8mm}</style>
-<div style="display:flex;justify-content:space-between;align-items:flex-start"><h1>Pictogramas</h1><p style="margin:2mm 0 0;text-align:right;font-weight:600">Jardim Botânico Mborayhu<br>Proposta 1, dezembro de 2026</p></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start"><h1>Pictogramas</h1><p style="margin:2mm 0 0;text-align:right;font-weight:600">Jardim Botânico Mborayhu<br>Proposta 2, dezembro de 2026</p></div>
 ${Object.entries(G)
   .map(
     ([t, o]) =>
@@ -101,7 +101,7 @@ ${Object.entries(G)
       `<div style="background:${b}">${["vaso", "walk", "placa"].map((k) => svg(k).replace("#141414", c)).join("")}</div>`,
   )
   .join("")}</div>
-<div class="r"><p>Todos usam a mesma grade de 24 por 24, traço 2 e pontas redondas. Ao ampliar, amplie o traço junto.</p><p>Uma cor só por desenho. Traço preto em fundo claro, traço branco em fundo escuro.</p><p>Tamanho mínimo: 20 pixels em tela, 6 milímetros impresso. Sempre que couber, com a palavra ao lado.</p></div>`;
+<div class="r"><p>Todos usam a mesma grade de 24 por 24, traço 2 e pontas redondas. Ao ampliar, amplie o traço junto.</p><p>Entre dois traços, ou eles se juntam ou fica um respiro visível. Uma cor só por desenho. Traço preto em fundo claro, traço branco em fundo escuro.</p><p>Tamanho mínimo: 20 pixels em tela, 6 milímetros impresso. Sempre que couber, com a palavra ao lado.</p></div>`;
 const b = await chromium.launch(),
   p = await b.newPage({ viewport: { width: 1123, height: 1584 } });
 await p.setContent(html);
